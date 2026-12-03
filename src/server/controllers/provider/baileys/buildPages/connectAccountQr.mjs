@@ -1,3 +1,3 @@
 export function connectAccountQr(res) {
-  return res.render('pages/linkAccountBaileys')
+	return res.render('pages/linkAccountBaileys')
 }

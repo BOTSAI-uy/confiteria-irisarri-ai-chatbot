@@ -10,42 +10,42 @@ import { convertMarkdownToMessenger } from '#utilities/formatText/messenger.mjs'
  * @returns {Promise<Object|null>} Respuesta de la API de Facebook o `null` en caso de error.
  */
 export async function sendText(userId, message) {
-  try {
-    // Validación de parámetros de entrada
-    if (!userId || typeof userId !== 'string') {
-      throw new Error('El ID del usuario es inválido o no fue proporcionado.')
-    }
+	try {
+		// Validación de parámetros de entrada
+		if (!userId || typeof userId !== 'string') {
+			throw new Error('El ID del usuario es inválido o no fue proporcionado.')
+		}
 
-    if (!message || typeof message !== 'string') {
-      throw new Error('El mensaje de texto es inválido o no fue proporcionado.')
-    }
+		if (!message || typeof message !== 'string') {
+			throw new Error('El mensaje de texto es inválido o no fue proporcionado.')
+		}
 
-    // Obtener credenciales de Meta
-    const meta = await getCredentials()
-    if (!meta || !meta.pageid || !meta.token) {
-      throw new Error('Error al obtener las credenciales de Meta.')
-    }
+		// Obtener credenciales de Meta
+		const meta = getCredentials()
+		if (!meta?.pageid || !meta.token) {
+			throw new Error('Error al obtener las credenciales de Meta.')
+		}
 
-    // Construir la URL y el cuerpo de la solicitud
-    const url = `https://graph.facebook.com/${meta.version}/${meta.pageid}/messages?access_token=${meta.token}`
-    const body = {
-      recipient: { id: userId },
-      messaging_type: 'RESPONSE',
-      message: { text: convertMarkdownToMessenger(message) }
-    }
+		// Construir la URL y el cuerpo de la solicitud
+		const url = `https://graph.facebook.com/${meta.version}/${meta.pageid}/messages?access_token=${meta.token}`
+		const body = {
+			recipient: { id: userId },
+			messaging_type: 'RESPONSE',
+			message: { text: convertMarkdownToMessenger(message) }
+		}
 
-    // Realizar la solicitud a la API utilizando Axios
-    const response = await axios.post(url, body, {
-      headers: { 'Content-Type': 'application/json' }
-    })
+		// Realizar la solicitud a la API utilizando Axios
+		const response = await axios.post(url, body, {
+			headers: { 'Content-Type': 'application/json' }
+		})
 
-    return response.data
-  } catch (error) {
-    if (error.response) {
-      console.error('Error en la solicitud:', error.response.data)
-    } else {
-      console.error('Error al enviar el mensaje de texto:', error.message)
-    }
-    return null
-  }
+		return response.data
+	} catch (error) {
+		if (error.response) {
+			console.error('Error en la solicitud:', error.response.data)
+		} else {
+			console.error('Error al enviar el mensaje de texto:', error.message)
+		}
+		return null
+	}
 }

@@ -5,152 +5,152 @@ import { getCredentials } from '../functions/getCredentials.mjs'
 import { sendToChannels } from '#channels/channels.mjs'
 
 export async function eventMessages(data, contacts) {
-  if (!Array.isArray(data)) {
-    return console.error('Error: data no es un array')
-  }
-  const meta = await getCredentials()
-  if (!meta) {
-    console.error('Error al obtener las credenciales de Meta')
-    return null
-  }
-  const list = []
-  const contact = contacts?.[0]
-  for (const message of data) {
-    //console.log(message)
-    const userId = contact?.wa_id || message.from || null
-    if (!userId) {
-      console.error('Error: No se pudo obtener el userId', { data })
-      return null
-    }
+	if (!Array.isArray(data)) {
+		return console.error('Error: data no es un array')
+	}
+	const meta = await getCredentials()
+	if (!meta) {
+		console.error('Error al obtener las credenciales de Meta')
+		return null
+	}
+	const list = []
+	const contact = contacts?.[0]
+	for (const message of data) {
+		//console.log(message)
+		const userId = contact?.wa_id || message.from || null
+		if (!userId) {
+			console.error('Error: No se pudo obtener el userId', { data })
+			return null
+		}
 
-    switch (message.type) {
-      //SS TEXTO
-      case 'text': {
-        const text = message.text.body
+		switch (message.type) {
+			//SS TEXTO
+			case 'text': {
+				const text = message.text.body
 
-        agentResponse(userId, { type: 'text', text }, 'user', 'whatsapp', message)
-        const formatMessage = formatIncomingMessage('whatsapp', 'meta', 'user', userId, meta.phoneid, {
-          type: 'text',
-          text
-        })
-        list.push(formatMessage)
-        break
-      }
-      //SS AUDIO
-      case 'audio': {
-        console.log('Audio recibido')
-        const audioContent = [{ message: message.audio, type: 'audio' }]
-        const attachments = await attachmentsMessage(audioContent)
-        if (attachments) {
-          for (const attachment of attachments) {
-            agentResponse(userId, { type: 'media', media: attachment }, 'user', 'whatsapp', message)
-            const formatMessage = formatIncomingMessage('whatsapp', 'meta', 'user', userId, meta.phoneid, {
-              type: 'media',
-              media: attachment
-            })
-            list.push(formatMessage)
-          }
-        }
-        break
-      }
-      //SS IMAGEN
-      case 'image': {
-        console.log('Imagen recibida')
-        const imageContent = [{ message: message.image, type: 'image' }]
-        const attachments = await attachmentsMessage(imageContent)
-        if (attachments) {
-          for (const attachment of attachments) {
-            agentResponse(userId, { type: 'media', media: attachment }, 'user', 'whatsapp', message)
-            const formatMessage = formatIncomingMessage('whatsapp', 'meta', 'user', userId, meta.phoneid, {
-              type: 'media',
-              media: attachment
-            })
-            list.push(formatMessage)
-          }
-        }
-        break
-      }
-      //SS VIDEO
-      case 'video': {
-        console.log('Video recibido')
-        const videoContent = [{ message: message.video, type: 'video' }]
-        const attachments = await attachmentsMessage(videoContent)
-        if (attachments) {
-          for (const attachment of attachments) {
-            agentResponse(userId, { type: 'media', media: attachment }, 'user', 'whatsapp', message)
-            const formatMessage = formatIncomingMessage('whatsapp', 'meta', 'user', userId, meta.phoneid, {
-              type: 'media',
-              media: attachment
-            })
-            list.push(formatMessage)
-          }
-        }
-        break
-      }
-      //SS DOCUMENTO
-      case 'document': {
-        console.log('Documento recibido')
-        const documentContent = [{ message: message.document, type: 'document' }]
-        const attachments = await attachmentsMessage(documentContent)
-        if (attachments) {
-          for (const attachment of attachments) {
-            agentResponse(userId, { type: 'media', media: attachment }, 'user', 'whatsapp', message)
-            const formatMessage = formatIncomingMessage('whatsapp', 'meta', 'user', userId, meta.phoneid, {
-              type: 'media',
-              media: attachment
-            })
-            list.push(formatMessage)
-          }
-        }
-        break
-      }
-      //SS INTERACTIVE
-      case 'interactive': {
-        // LISTA
-        if (message.interactive.type === 'list_reply') {
-          let text = message.interactive?.list_reply?.title
-          if (message.interactive?.list_reply?.description) {
-            text = text + '\n' + message.interactive?.list_reply?.description
-          }
-          agentResponse(userId, { type: 'text', text }, 'user', 'whatsapp', message)
-          const formatMessage = formatIncomingMessage('whatsapp', 'meta', 'user', userId, meta.phoneid, {
-            type: 'text',
-            text
-          })
-          list.push(formatMessage)
-        }
-        // BOTÓN respuesta rápida
-        else if (message.interactive.type === 'button_reply') {
-          const text = message.interactive?.button_reply?.title || 'hola'
-          agentResponse(userId, { type: 'text', text }, 'user', 'whatsapp', message)
-          const formatMessage = formatIncomingMessage('whatsapp', 'meta', 'user', userId, meta.phoneid, {
-            type: 'text',
-            text
-          })
-          list.push(formatMessage)
-        } else {
-          console.log('Mensaje interactivo de tipo desconocido:', message)
-        }
-        break
-      }
-      //SS BOTÓN SIMPLE
-      case 'button': {
-        const text = message.button?.text || message.button?.payload || 'hola'
-        agentResponse(userId, { type: 'text', text }, 'user', 'whatsapp', message)
-        const formatMessage = formatIncomingMessage('whatsapp', 'meta', 'user', userId, meta.phoneid, {
-          type: 'text',
-          text
-        })
-        list.push(formatMessage)
-        break
-      }
-      //SS DESCONOCIDO
-      default: {
-        console.log('Mensaje de tipo desconocido:', message)
-      }
-    }
-  }
-  if (list.length > 0) {
-    sendToChannels(list)
-  }
+				void agentResponse(userId, { type: 'text', text }, 'user', 'whatsapp', message)
+				const formatMessage = formatIncomingMessage('whatsapp', 'meta', 'user', userId, meta.phoneid, {
+					type: 'text',
+					text
+				})
+				list.push(formatMessage)
+				break
+			}
+			//SS AUDIO
+			case 'audio': {
+				console.log('Audio recibido')
+				const audioContent = [{ message: message.audio, type: 'audio' }]
+				const attachments = await attachmentsMessage(audioContent)
+				if (attachments) {
+					for (const attachment of attachments) {
+						void agentResponse(userId, { type: 'media', media: attachment }, 'user', 'whatsapp', message)
+						const formatMessage = formatIncomingMessage('whatsapp', 'meta', 'user', userId, meta.phoneid, {
+							type: 'media',
+							media: attachment
+						})
+						list.push(formatMessage)
+					}
+				}
+				break
+			}
+			//SS IMAGEN
+			case 'image': {
+				console.log('Imagen recibida')
+				const imageContent = [{ message: message.image, type: 'image' }]
+				const attachments = await attachmentsMessage(imageContent)
+				if (attachments) {
+					for (const attachment of attachments) {
+						void agentResponse(userId, { type: 'media', media: attachment }, 'user', 'whatsapp', message)
+						const formatMessage = formatIncomingMessage('whatsapp', 'meta', 'user', userId, meta.phoneid, {
+							type: 'media',
+							media: attachment
+						})
+						list.push(formatMessage)
+					}
+				}
+				break
+			}
+			//SS VIDEO
+			case 'video': {
+				console.log('Video recibido')
+				const videoContent = [{ message: message.video, type: 'video' }]
+				const attachments = await attachmentsMessage(videoContent)
+				if (attachments) {
+					for (const attachment of attachments) {
+						void agentResponse(userId, { type: 'media', media: attachment }, 'user', 'whatsapp', message)
+						const formatMessage = formatIncomingMessage('whatsapp', 'meta', 'user', userId, meta.phoneid, {
+							type: 'media',
+							media: attachment
+						})
+						list.push(formatMessage)
+					}
+				}
+				break
+			}
+			//SS DOCUMENTO
+			case 'document': {
+				console.log('Documento recibido')
+				const documentContent = [{ message: message.document, type: 'document' }]
+				const attachments = await attachmentsMessage(documentContent)
+				if (attachments) {
+					for (const attachment of attachments) {
+						void agentResponse(userId, { type: 'media', media: attachment }, 'user', 'whatsapp', message)
+						const formatMessage = formatIncomingMessage('whatsapp', 'meta', 'user', userId, meta.phoneid, {
+							type: 'media',
+							media: attachment
+						})
+						list.push(formatMessage)
+					}
+				}
+				break
+			}
+			//SS INTERACTIVE
+			case 'interactive': {
+				// LISTA
+				if (message.interactive.type === 'list_reply') {
+					let text = message.interactive?.list_reply?.title
+					if (message.interactive?.list_reply?.description) {
+						text = `${text}\n${message.interactive?.list_reply?.description}`
+					}
+					void agentResponse(userId, { type: 'text', text }, 'user', 'whatsapp', message)
+					const formatMessage = formatIncomingMessage('whatsapp', 'meta', 'user', userId, meta.phoneid, {
+						type: 'text',
+						text
+					})
+					list.push(formatMessage)
+				}
+				// BOTÓN respuesta rápida
+				else if (message.interactive.type === 'button_reply') {
+					const text = message.interactive?.button_reply?.title || 'hola'
+					void agentResponse(userId, { type: 'text', text }, 'user', 'whatsapp', message)
+					const formatMessage = formatIncomingMessage('whatsapp', 'meta', 'user', userId, meta.phoneid, {
+						type: 'text',
+						text
+					})
+					list.push(formatMessage)
+				} else {
+					console.log('Mensaje interactivo de tipo desconocido:', message)
+				}
+				break
+			}
+			//SS BOTÓN SIMPLE
+			case 'button': {
+				const text = message.button?.text || message.button?.payload || 'hola'
+				void agentResponse(userId, { type: 'text', text }, 'user', 'whatsapp', message)
+				const formatMessage = formatIncomingMessage('whatsapp', 'meta', 'user', userId, meta.phoneid, {
+					type: 'text',
+					text
+				})
+				list.push(formatMessage)
+				break
+			}
+			//SS DESCONOCIDO
+			default: {
+				console.log('Mensaje de tipo desconocido:', message)
+			}
+		}
+	}
+	if (list.length > 0) {
+		sendToChannels(list)
+	}
 }

@@ -2,9 +2,9 @@ import { readServicesConfig } from './functions/readServicesConfig.mjs'
 
 let SERVICES = null
 
-export async function getServices() {
-  if (!SERVICES) {
-    SERVICES = await readServicesConfig()
-  }
-  return SERVICES
+export function getServices() {
+	if (!SERVICES) {
+		SERVICES = readServicesConfig()
+	}
+	return SERVICES
 }

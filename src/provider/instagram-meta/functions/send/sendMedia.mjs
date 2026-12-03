@@ -11,68 +11,68 @@ import { getCredentials } from '../getCredentials.mjs'
  * @returns {Promise<Object|null>} Respuesta de la API de Facebook o `null` en caso de error.
  */
 export async function sendMedia(userId, { fileType, fileUrl } = {}) {
-  try {
-    // Validación de parámetros de entrada
-    if (!userId || typeof userId !== 'string') {
-      throw new Error('El ID del usuario es inválido o no fue proporcionado.')
-    }
+	try {
+		// Validación de parámetros de entrada
+		if (!userId || typeof userId !== 'string') {
+			throw new Error('El ID del usuario es inválido o no fue proporcionado.')
+		}
 
-    if (!fileType || typeof fileType !== 'string') {
-      throw new Error('El tipo de archivo es inválido o no fue proporcionado.')
-    }
+		if (!fileType || typeof fileType !== 'string') {
+			throw new Error('El tipo de archivo es inválido o no fue proporcionado.')
+		}
 
-    if (!fileUrl || typeof fileUrl !== 'string') {
-      throw new Error('La URL del archivo es inválida o no fue proporcionada.')
-    }
+		if (!fileUrl || typeof fileUrl !== 'string') {
+			throw new Error('La URL del archivo es inválida o no fue proporcionada.')
+		}
 
-    // Obtener credenciales de Meta
-    const meta = await getCredentials()
-    if (!meta || !meta.pageid || !meta.token) {
-      throw new Error('Error al obtener las credenciales de Meta.')
-    }
+		// Obtener credenciales de Meta
+		const meta = getCredentials()
+		if (!meta?.pageid || !meta.token) {
+			throw new Error('Error al obtener las credenciales de Meta.')
+		}
 
-    // Determinar el tipo de archivo según lo requerido por la API
-    let metaType = ''
-    switch (fileType) {
-      case 'image':
-        metaType = 'image'
-        break
-      case 'video':
-        metaType = 'video'
-        break
-      case 'audio':
-        metaType = 'audio'
-        break
-      default:
-        throw new Error(`Tipo de archivo no soportado: ${fileType}`)
-    }
+		// Determinar el tipo de archivo según lo requerido por la API
+		let metaType = ''
+		switch (fileType) {
+			case 'image':
+				metaType = 'image'
+				break
+			case 'video':
+				metaType = 'video'
+				break
+			case 'audio':
+				metaType = 'audio'
+				break
+			default:
+				throw new Error(`Tipo de archivo no soportado: ${fileType}`)
+		}
 
-    // Construir la URL y el cuerpo de la solicitud
-    const url = `https://graph.facebook.com/${meta.version}/${meta.pageid}/messages?access_token=${meta.token}`
-    const body = {
-      recipient: { id: userId },
-      message: {
-        attachment: {
-          type: metaType,
-          payload: {
-            url: fileUrl
-          }
-        }
-      }
-    }
+		// Construir la URL y el cuerpo de la solicitud
+		const url = `https://graph.facebook.com/${meta.version}/${meta.pageid}/messages?access_token=${meta.token}`
+		const body = {
+			recipient: { id: userId },
+			message: {
+				attachment: {
+					type: metaType,
+					payload: {
+						url: fileUrl
+					}
+				}
+			}
+		}
 
-    // Realizar la solicitud a la API utilizando Axios
-    const response = await axios.post(url, body, {
-      headers: { 'Content-Type': 'application/json' }
-    })
+		// Realizar la solicitud a la API utilizando Axios
+		const response = await axios.post(url, body, {
+			headers: { 'Content-Type': 'application/json' }
+		})
 
-    return response.data
-  } catch (error) {
-    if (error.response) {
-      console.error('Error en la solicitud:', error.response.data)
-    } else {
-      console.error('Error al enviar el archivo multimedia:', error.message)
-    }
-    return null
-  }
+		return response.data
+	} catch (error) {
+		if (error.response) {
+			console.error('Error en la solicitud:', error.response.data)
+		} else {
+			console.error('Error al enviar el archivo multimedia:', error.message)
+		}
+		return null
+	}
 }

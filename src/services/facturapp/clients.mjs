@@ -5,139 +5,139 @@ import { ENV } from '#config/config.mjs'
 import { getAuth } from './auth.mjs'
 import { buildFormatDateTime } from '#utilities/facturapp/formatDateTime.mjs'
 
-export class ClientsFacturapp {
-  // ss obtener cliente por código
-  //FIX: solicitar endpoint correcto para obtener cliente por código
-  static async getClientByCode(clientCode) {
-    const url = `${ENV.FACTURAPP_URL}/buscarCliente`
-    const data = getAuth()
-    try {
-      const res = await axios.post(url, { ...data, codigo: clientCode })
-      if (res.status !== 200) {
-        throw new Error(`ClientsFacturapp: Error en la petición, código de estado ${res.status}`)
-      }
-      return DataFormatter.buildData(res.data)
-    } catch (error) {
-      console.error(`ClientsFacturapp: Error fetching client by código ${clientCode}`, error.message)
-      throw new Error(`ClientsFacturapp: Cliente con código ${clientCode} no encontrado`)
-    }
-  }
+export const ClientsFacturapp = {
+	// ss obtener cliente por código
+	//FIX: solicitar endpoint correcto para obtener cliente por código
+	async getClientByCode(clientCode) {
+		const url = `${ENV.FACTURAPP_URL}/buscarCliente`
+		const data = getAuth()
+		try {
+			const res = await axios.post(url, { ...data, codigo: clientCode })
+			if (res.status !== 200) {
+				throw new Error(`ClientsFacturapp: Error en la petición, código de estado ${res.status}`)
+			}
+			return DataFormatter.buildData(res.data)
+		} catch (error) {
+			console.error(`ClientsFacturapp: Error fetching client by código ${clientCode}`, error.message)
+			throw new Error(`ClientsFacturapp: Cliente con código ${clientCode} no encontrado`)
+		}
+	},
 
-  // ss obtener cliente por teléfono
-  static async getClientByPhone(phone) {
-    const url = `${ENV.FACTURAPP_URL}/buscarCliente`
-    const data = getAuth()
-    try {
-      const res = await axios.post(url, { ...data, celular: phone })
-      if (res.status !== 200) {
-        throw new Error(`ClientsFacturapp: Error en la petición, código de estado ${res.status}`)
-      }
+	// ss obtener cliente por teléfono
+	async getClientByPhone(phone) {
+		const url = `${ENV.FACTURAPP_URL}/buscarCliente`
+		const data = getAuth()
+		try {
+			const res = await axios.post(url, { ...data, celular: phone })
+			if (res.status !== 200) {
+				throw new Error(`ClientsFacturapp: Error en la petición, código de estado ${res.status}`)
+			}
 
-      return DataFormatter.buildData(res.data)
-    } catch (error) {
-      //console.error(`ClientsFacturapp: Error fetching client by phone ${phone}`, error.message)
-      throw new Error(`ClientsFacturapp: Cliente con teléfono ${phone} no encontrado`)
-    }
-  }
+			return DataFormatter.buildData(res.data)
+		} catch (error) {
+			console.error(`ClientsFacturapp: Error fetching client by phone ${phone}`, error.message)
+			throw new Error(`ClientsFacturapp: Cliente con teléfono ${phone} no encontrado`)
+		}
+	},
 
-  // ss obtener cliente por dni
-  static async getClientByDni(dni) {
-    const url = `${ENV.FACTURAPP_URL}/buscarCliente`
-    const data = getAuth()
-    try {
-      const res = await axios.post(url, { ...data, cedula: dni })
-      if (res.status !== 200) {
-        throw new Error(`ClientsFacturapp: Error en la petición, código de estado ${res.status}`)
-      }
-      return DataFormatter.buildData(res.data)
-    } catch (error) {
-      //console.error(`ClientsFacturapp: Error fetching client by DNI ${dni}`, error.message)
-      throw new Error(`ClientsFacturapp: Cliente con DNI ${dni} no encontrado`)
-    }
-  }
+	// ss obtener cliente por dni
+	async getClientByDni(dni) {
+		const url = `${ENV.FACTURAPP_URL}/buscarCliente`
+		const data = getAuth()
+		try {
+			const res = await axios.post(url, { ...data, cedula: dni })
+			if (res.status !== 200) {
+				throw new Error(`ClientsFacturapp: Error en la petición, código de estado ${res.status}`)
+			}
+			return DataFormatter.buildData(res.data)
+		} catch (error) {
+			console.error(`ClientsFacturapp: Error fetching client by DNI ${dni}`, error.message)
+			throw new Error(`ClientsFacturapp: Cliente con DNI ${dni} no encontrado`)
+		}
+	},
 
-  //ss agregar nuevo cliente
-  static async addNewClient(clientData) {
-    const url = `${ENV.FACTURAPP_URL}/altaCliente`
-    const data = getAuth()
-    const clientFormat = DataFormatter.revertData(clientData)
-    const body = { ...data, ...clientFormat }
-    try {
-      const res = await axios.post(url, body)
-      if (res.status !== 200) {
-        throw new Error(`ClientsFacturapp: Error en la petición, código de estado ${res.status} `)
-      }
-      console.log('Factura: Código de cliente creado:', res.data)
+	//ss agregar nuevo cliente
+	async addNewClient(clientData) {
+		const url = `${ENV.FACTURAPP_URL}/altaCliente`
+		const data = getAuth()
+		const clientFormat = DataFormatter.revertData(clientData)
+		const body = { ...data, ...clientFormat }
+		try {
+			const res = await axios.post(url, body)
+			if (res.status !== 200) {
+				throw new Error(`ClientsFacturapp: Error en la petición, código de estado ${res.status} `)
+			}
+			console.log('Factura: Código de cliente creado:', res.data)
 
-      // buscar el cliente recién creado con su cedula para obtener todos sus datos
-      return await this.getClientByDni(clientData.dni)
-    } catch (error) {
-      console.error(`ClientsFacturapp: Error `, error.response?.data || error.message)
-      console.error(`ClientsFacturapp: Error al agregar cliente con datos ${JSON.stringify(body, null, 2)}`)
-      throw new Error(`ClientsFacturapp: Cliente no pudo ser creado`)
-    }
-  }
+			// buscar el cliente recién creado con su cedula para obtener todos sus datos
+			return await this.getClientByDni(clientData.dni)
+		} catch (error) {
+			console.error(`ClientsFacturapp: Error `, error.response?.data || error.message)
+			console.error(`ClientsFacturapp: Error al agregar cliente con datos ${JSON.stringify(body, null, 2)}`)
+			throw new Error(`ClientsFacturapp: Cliente no pudo ser creado`)
+		}
+	}
 }
 
-class DataFormatter {
-  //ss construir datos de configuración
-  static buildData(data) {
-    const allData = Array.isArray(data) ? data : [data]
+const DataFormatter = {
+	//ss construir datos de configuración
+	buildData(data) {
+		const allData = Array.isArray(data) ? data : [data]
 
-    // mapear datos al formato requerido
-    const result = allData.map((item) => ({
-      codigoCliente: item.codigoCliente,
-      cedula: item.cedula,
-      nombre: item.nombre,
-      apellidos: item.apellidos,
-      descripcion: item.descripcion,
-      direccion: item.direccion,
-      mail: item.mail,
-      telefono: item.telefono,
-      codigoPostal: item.codigoPostal,
-      rut: item.rut,
-      observaciones: item.observaciones,
-      fechaAlta: item.fechaAlta ? buildFormatDateTime(item.fechaAlta) : null, // dar formato si es necesario
-      activo: item.activo === 'S',
-      empresa: item.empresa === 'S',
-      consumidorFinal: item.consumidorFinal === 'S',
-      facturaNombre: item.facturaNombre,
-      contacto: item.contacto,
-      fechaUpdate: item.fechaUpdate ? buildFormatDateTime(item.fechaUpdate) : null, // dar formato si es necesario
-      permiteCredito: item.permiteCredito
-    }))
+		// mapear datos al formato requerido
+		const result = allData.map((item) => ({
+			codigoCliente: item.codigoCliente,
+			cedula: item.cedula,
+			nombre: item.nombre,
+			apellidos: item.apellidos,
+			descripcion: item.descripcion,
+			direccion: item.direccion,
+			mail: item.mail,
+			telefono: item.telefono,
+			codigoPostal: item.codigoPostal,
+			rut: item.rut,
+			observaciones: item.observaciones,
+			fechaAlta: item.fechaAlta ? buildFormatDateTime(item.fechaAlta) : null, // dar formato si es necesario
+			activo: item.activo === 'S',
+			empresa: item.empresa === 'S',
+			consumidorFinal: item.consumidorFinal === 'S',
+			facturaNombre: item.facturaNombre,
+			contacto: item.contacto,
+			fechaUpdate: item.fechaUpdate ? buildFormatDateTime(item.fechaUpdate) : null, // dar formato si es necesario
+			permiteCredito: item.permiteCredito
+		}))
 
-    // validar si es un solo objeto o un array
-    if (result.length === 1) {
-      return result[0]
-    }
-    // devolver array de objetos
-    return result
-  }
+		// validar si es un solo objeto o un array
+		if (result.length === 1) {
+			return result[0]
+		}
+		// devolver array de objetos
+		return result
+	},
 
-  //ss revertir datos de configuración
-  static revertData(data) {
-    const allData = Array.isArray(data) ? data : [data]
+	//ss revertir datos de configuración
+	revertData(data) {
+		const allData = Array.isArray(data) ? data : [data]
 
-    // mapear datos al formato requerido
-    const result = allData.map((item) => ({
-      documento: item.dni,
-      nombre: item.name || '',
-      apellidos: item.lastName || '',
-      descripcion: item.description || '',
-      direccion: item.address || '',
-      telefono: item.phone || '',
-      codigoPostal: '',
-      observaciones: item.observations || '',
-      facturaNombre: `${item.name || ''} ${item.lastName || ''}`.trim(),
-      contacto: item.contact || ''
-    }))
+		// mapear datos al formato requerido
+		const result = allData.map((item) => ({
+			documento: item.dni,
+			nombre: item.name || '',
+			apellidos: item.lastName || '',
+			descripcion: item.description || '',
+			direccion: item.address || '',
+			telefono: item.phone || '',
+			codigoPostal: '',
+			observaciones: item.observations || '',
+			facturaNombre: `${item.name || ''} ${item.lastName || ''}`.trim(),
+			contacto: item.contact || ''
+		}))
 
-    // validar si es un solo objeto o un array
-    if (result.length === 1) {
-      return result[0]
-    }
-    // devolver array de objetos
-    return result
-  }
+		// validar si es un solo objeto o un array
+		if (result.length === 1) {
+			return result[0]
+		}
+		// devolver array de objetos
+		return result
+	}
 }

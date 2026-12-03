@@ -14,18 +14,18 @@ import sendMessage from './sendMessage.mjs'
 import api from './api/routes.mjs'
 
 export default [
-  //SS PROVEEDORES
-  //baileys whatsapp
-  connectToBaileys,
-  deleteSessionBaileys,
-  //SS WEBHOOKS
-  instagramMeta,
-  messengerMeta,
-  whatsappMeta,
-  chatwoot,
-  //SS GENERALES
-  deleteHistory,
-  sendMessage,
-  //SS API
-  ...api
+	//SS PROVEEDORES
+	//baileys whatsapp
+	connectToBaileys,
+	deleteSessionBaileys,
+	//SS WEBHOOKS
+	instagramMeta,
+	messengerMeta,
+	whatsappMeta,
+	chatwoot,
+	//SS GENERALES
+	deleteHistory,
+	sendMessage,
+	//SS API
+	...api
 ]
