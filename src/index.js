@@ -8,6 +8,8 @@ import { deployServices } from './deploy/deployServices.mjs'
 //SS RUTAS
 import routers from './server/routers/routers.mjs'
 
+const VERSION = '1.1.0'
+
 //TT CONFIGURAR LOSG
 const originalError = console.error
 console.error = (...args) => {
@@ -24,9 +26,9 @@ console.warn = (...args) => {
 
 //TT MODO DE EJECUCION
 if (isProductionEnv()) {
-	console.info('*** PRODUCTION MODE ***')
+	console.info(`*** PRODUCTION MODE V${VERSION} ***`)
 } else {
-	console.warn('*** DEVELOPMENT MODE ***')
+	console.warn(`*** DEVELOPMENT MODE V${VERSION} ***`)
 }
 
 const startServer = async () => {
