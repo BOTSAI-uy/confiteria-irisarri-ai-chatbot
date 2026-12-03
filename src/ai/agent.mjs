@@ -15,133 +15,133 @@ import { FUNCTION_STATUS } from '#enums/agent.mjs'
 import { TemporalBlock } from '#tools/temporalBlock.mjs'
 
 export async function agentResponse(userId, message, origin, platform, originalMessage = null) {
-  try {
-    // Origen: Usuario
-    if (origin !== 'user' && origin !== 'hidden') {
-      console.error('Mensaje de origen no soportado')
-      return null
-    }
-    // Cargar configuración del agente
-    const agentConfig = await getAgent()
-    if (!agentConfig) {
-      console.error('Agente: Error al cargar configuración')
-      return null
-    }
-    // cargar usuario
-    const user = await loadUser(userId, platform)
-    if (!user) {
-      console.error('Agente: Error al validar usuario')
-      return null
-    }
+	try {
+		// Origen: Usuario
+		if (origin !== 'user' && origin !== 'hidden') {
+			console.error('Mensaje de origen no soportado')
+			return null
+		}
+		// Cargar configuración del agente
+		const agentConfig = await getAgent()
+		if (!agentConfig) {
+			console.error('Agente: Error al cargar configuración')
+			return null
+		}
+		// cargar usuario
+		const user = await loadUser(userId, platform)
+		if (!user) {
+			console.error('Agente: Error al validar usuario')
+			return null
+		}
 
-    // Crear userIdKey
-    const userIdKey = `${user[platform].id}-*-${platform}`
+		// Crear userIdKey
+		const userIdKey = `${user[platform].id}-*-${platform}`
 
-    // validar bloque
-    if (TemporalBlock.isContactBlocked(userIdKey)) {
-      console.info(`Usuario con userIdKey: ${userIdKey} temporalmente bloqueado`)
-      return null
-    }
+		// validar bloque
+		if (TemporalBlock.isContactBlocked(userIdKey)) {
+			console.info(`Usuario con userIdKey: ${userIdKey} temporalmente bloqueado`)
+			return null
+		}
 
-    if (!checkTemporalState(user)) {
-      console.log('asistente en linea')
-      return null
-    }
-    updatedLastMessage(user)
+		if (!checkTemporalState(user)) {
+			console.log('asistente en linea')
+			return null
+		}
+		updatedLastMessage(user)
 
-    // Comprobar estado del agente
-    if (agentConfig.status !== 'active') {
-      console.error('Agente desactivado')
-      return null
-    }
-    // Comprobar si el usuario está bloqueado
-    if (user.blacklist) {
-      console.error('Agente: Usuario bloqueado')
-      return null
-    }
+		// Comprobar estado del agente
+		if (agentConfig.status !== 'active') {
+			console.error('Agente desactivado')
+			return null
+		}
+		// Comprobar si el usuario está bloqueado
+		if (user.blacklist) {
+			console.error('Agente: Usuario bloqueado')
+			return null
+		}
 
-    // validar si hay una función en proceso
-    const functionInProgress = FunctionProcess.isProcessing(userIdKey)
-    if (functionInProgress) {
-      if (message.type !== 'text') {
-        console.warn('solo se permiten mensajes de texto durante la ejecución de una función')
-        //TODO: Enviar mensaje al usuario indicando que solo se permiten mensajes de texto
-        return null
-      }
-      return await FunctionProcess.executeFunction(userIdKey, message.text)
-    }
+		// validar si hay una función en proceso
+		const functionInProgress = FunctionProcess.isProcessing(userIdKey)
+		if (functionInProgress) {
+			if (message.type !== 'text') {
+				console.warn('solo se permiten mensajes de texto durante la ejecución de una función')
+				//TODO: Enviar mensaje al usuario indicando que solo se permiten mensajes de texto
+				return null
+			}
+			return await FunctionProcess.executeFunction(userIdKey, message.text)
+		}
 
-    // Reiniciar sesión
-    resetUserSession(userIdKey, agentConfig)
+		// Reiniciar sesión
+		resetUserSession(userIdKey, agentConfig)
 
-    // Agrupar mensajes
-    groupMessages(userIdKey, { message, originalMessage }, agentConfig.delay, async (chunks) => {
-      for (const block of chunks) {
-        switch (block.message.type) {
-          case 'text':
-            await addTextMessageToHistory(userIdKey, block.message.text, agentConfig.ai.provider, 'user', user)
-            break
+		// Agrupar mensajes
+		groupMessages(userIdKey, { message, originalMessage }, agentConfig.delay, async (chunks) => {
+			for (const block of chunks) {
+				switch (block.message.type) {
+					case 'text':
+						await addTextMessageToHistory(userIdKey, block.message.text, agentConfig.ai.provider, 'user', user)
+						break
 
-          case 'media': {
-            const res = await mediaProcessing(block.message, platform, agentConfig)
-            if (res) {
-              if (res.type === 'text') {
-                await addTextMessageToHistory(userIdKey, res.text, agentConfig.ai.provider, 'user', user)
-              } else if (res.type === 'media') {
-                await addMediaMessageToHistory(userIdKey, res.media, agentConfig.ai.provider, 'user', user)
-              }
-            }
-            if (block.message.media.caption) {
-              await addTextMessageToHistory(
-                userIdKey,
-                block.message.media.caption,
-                agentConfig.ai.provider,
-                'user',
-                user
-              )
-            }
-            break
-          }
+					case 'media': {
+						const res = await mediaProcessing(block.message, platform, agentConfig)
+						if (res) {
+							if (res.type === 'text') {
+								await addTextMessageToHistory(userIdKey, res.text, agentConfig.ai.provider, 'user', user)
+							} else if (res.type === 'media') {
+								await addMediaMessageToHistory(userIdKey, res.media, agentConfig.ai.provider, 'user', user)
+							}
+						}
+						if (block.message.media.caption) {
+							await addTextMessageToHistory(
+								userIdKey,
+								block.message.media.caption,
+								agentConfig.ai.provider,
+								'user',
+								user
+							)
+						}
+						break
+					}
 
-          default:
-            console.error('Tipo de mensaje no soportado')
-            return null
-        }
-      }
+					default:
+						console.error('Tipo de mensaje no soportado')
+						return null
+				}
+			}
 
-      // Enviar petición a OpenAI
-      const resAi = await sentToAi(agentConfig.ai.provider, userIdKey, user, agentConfig)
+			// Enviar petición a OpenAI
+			const resAi = await sentToAi(agentConfig.ai.provider, userIdKey, user, agentConfig)
 
-      // validar si la respuesta es nula
-      if (!resAi) return null
+			// validar si la respuesta es nula
+			if (!resAi) return null
 
-      // Si la IA solicita iniciar un flujo estático
-      if (resAi === FUNCTION_STATUS.IN_PROGRESS) {
-        return resAi
-      }
-      //TODO: enviar mensaje de error
-      if (!resAi) {
-        console.error('Error al obtener respuesta de la IA')
-        return null
-      }
+			// Si la IA solicita iniciar un flujo estático
+			if (resAi === FUNCTION_STATUS.IN_PROGRESS) {
+				return resAi
+			}
+			//TODO: enviar mensaje de error
+			if (!resAi) {
+				console.error('Error al obtener respuesta de la IA')
+				return null
+			}
 
-      // Enviar respuesta al usuario
-      let originalMessages = []
-      if (chunks.length > 0) {
-        originalMessages = chunks.map((obj) => obj.originalMessage)
-      }
-      const res = await sendResponse(agentConfig, resAi, userId, userIdKey, platform, originalMessages, user)
-      if (!res) {
-        console.error('Error al enviar respuesta al usuario')
-        return null
-      }
-      // Enviar a canales
-      sendToChannels(res)
+			// Enviar respuesta al usuario
+			let originalMessages = []
+			if (chunks.length > 0) {
+				originalMessages = chunks.map((obj) => obj.originalMessage)
+			}
+			const res = await sendResponse(agentConfig, resAi, userId, userIdKey, platform, originalMessages, user)
+			if (!res) {
+				console.error('Error al enviar respuesta al usuario')
+				return null
+			}
+			// Enviar a canales
+			void sendToChannels(res)
 
-      // ver mensaje en consola para debug
-    })
-  } catch (error) {
-    console.error('Error en agentResponse:', error)
-    return null
-  }
+			// ver mensaje en consola para debug
+		})
+	} catch (error) {
+		console.error('Error en agentResponse:', error)
+		return null
+	}
 }

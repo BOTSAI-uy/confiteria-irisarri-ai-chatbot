@@ -24,67 +24,59 @@ import { detectUrlMedia } from './detectMediaUrlResponse.mjs'
     text: 'esto es una prueba'
   }
     */
-export async function sendResponse(
-  agentConfig,
-  resAi,
-  userId,
-  userIdKey,
-  platform = 'whatsapp',
-  originalMessage = [],
-  user
-) {
-  try {
-    // Marcar el mensaje como leído y enviar presencia
-    providerMarkReadMessage(originalMessage, platform)
-    providerSendPresence(userId, 'composing', platform)
+export async function sendResponse(agentConfig, resAi, userId, userIdKey, platform, originalMessage, user) {
+	try {
+		// Marcar el mensaje como leído y enviar presencia
+		void providerMarkReadMessage(originalMessage, platform)
+		void providerSendPresence(userId, 'composing', platform)
 
-    // Usar una promesa para manejar el setTimeout
-    const result = await new Promise((resolve) => {
-      setTimeout(async () => {
-        const totalMessages = [resAi]
-        let urlMedia = null
-        if (resAi.type === 'text') {
-          urlMedia = detectUrlMedia(resAi.text)
-        }
-        if (urlMedia) {
-          const mediaMessages = urlMedia.map((url) => ({
-            type: 'media',
-            media: {
-              fileType: url.fileType,
-              fileUrl: url.fileUrl
-            }
-          }))
-          totalMessages.push(...mediaMessages)
-        }
-        try {
-          const estate = await providerSendMessage(userId, totalMessages, platform, 'bot', 'outgoing', 'bot')
-          if (estate) {
-            // Guardar historial si el mensaje es de tipo texto
-            if (resAi.type === 'text') {
-              if (agentConfig.ai.provider === 'openai') {
-                addTextMessageToHistory(userIdKey, resAi.text, agentConfig.ai.provider, 'assistant', user)
-              } else {
-                console.error('Agente: Proveedor de IA no soportado:', agentConfig.ai.provider)
-              }
-            } else {
-              console.error('Agente: Tipo de mensaje no soportado:', resAi.type)
-            }
-            resolve(estate) // Resolver la promesa con el estado
-          } else {
-            console.error('Agente: No se pudo enviar el mensaje.', totalMessages)
-            console.error('Agente: Error al enviar el mensaje.', estate)
-            resolve(null) // Resolver la promesa con null en caso de error
-          }
-        } catch (error) {
-          console.error('Agente: Error inesperado al enviar el mensaje:', error)
-          resolve(null) // Resolver la promesa con null en caso de excepción
-        }
-      }, agentConfig.awaitResponse || 1000)
-    })
+		// Usar una promesa para manejar el setTimeout
+		const result = await new Promise((resolve) => {
+			setTimeout(async () => {
+				const totalMessages = [resAi]
+				let urlMedia = null
+				if (resAi.type === 'text') {
+					urlMedia = detectUrlMedia(resAi.text)
+				}
+				if (urlMedia) {
+					const mediaMessages = urlMedia.map((url) => ({
+						type: 'media',
+						media: {
+							fileType: url.fileType,
+							fileUrl: url.fileUrl
+						}
+					}))
+					totalMessages.push(...mediaMessages)
+				}
+				try {
+					const estate = await providerSendMessage(userId, totalMessages, platform, 'bot', 'outgoing', 'bot')
+					if (estate) {
+						// Guardar historial si el mensaje es de tipo texto
+						if (resAi.type === 'text') {
+							if (agentConfig.ai.provider === 'openai') {
+								await addTextMessageToHistory(userIdKey, resAi.text, agentConfig.ai.provider, 'assistant', user)
+							} else {
+								console.error('Agente: Proveedor de IA no soportado:', agentConfig.ai.provider)
+							}
+						} else {
+							console.error('Agente: Tipo de mensaje no soportado:', resAi.type)
+						}
+						resolve(estate) // Resolver la promesa con el estado
+					} else {
+						console.error('Agente: No se pudo enviar el mensaje.', totalMessages)
+						console.error('Agente: Error al enviar el mensaje.', estate)
+						resolve(null) // Resolver la promesa con null en caso de error
+					}
+				} catch (error) {
+					console.error('Agente: Error inesperado al enviar el mensaje:', error)
+					resolve(null) // Resolver la promesa con null en caso de excepción
+				}
+			}, agentConfig.awaitResponse || 1000)
+		})
 
-    return result // Retornar el resultado de la promesa
-  } catch (error) {
-    console.error('Agente: Error inesperado en sendResponse:', error)
-    return null
-  }
+		return result // Retornar el resultado de la promesa
+	} catch (error) {
+		console.error('Agente: Error inesperado en sendResponse:', error)
+		return null
+	}
 }

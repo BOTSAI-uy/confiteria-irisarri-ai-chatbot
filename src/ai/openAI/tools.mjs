@@ -9,49 +9,49 @@ import { getJson as jsonGetShippingAvailability } from './tools/orders/jsonGetSh
 import { getJson as jsonGetOrderByNumber } from './tools/orders/jsonGetOrderByNumber.mjs'
 
 export async function getToolsOpenAi(brainId) {
-  const tools = []
-  const brain = await getBrainById(brainId)
-  if (!brain) {
-    console.error('getToolsOpenAi: No se ha encontrado el cerebro')
-    return tools
-  }
+	const tools = []
+	const brain = await getBrainById(brainId)
+	if (!brain) {
+		console.error('getToolsOpenAi: No se ha encontrado el cerebro')
+		return tools
+	}
 
-  //sendRequest
-  const sendRequestJson = await jsonSendRequest()
-  if (sendRequestJson && brain.toolSendRequest) {
-    tools.push(sendRequestJson)
-  }
+	//sendRequest
+	const sendRequestJson = jsonSendRequest()
+	if (sendRequestJson && brain.toolSendRequest) {
+		tools.push(sendRequestJson)
+	}
 
-  //clients
-  const clientProfileJson = await jsonLoadClientProfile()
-  if (clientProfileJson) {
-    tools.push(clientProfileJson)
-  }
+	//clients
+	const clientProfileJson = jsonLoadClientProfile()
+	if (clientProfileJson) {
+		tools.push(clientProfileJson)
+	}
 
-  //orders
-  const addOrderJson = await jsonAddOrder()
-  if (addOrderJson) {
-    tools.push(addOrderJson)
-  }
+	//orders
+	const addOrderJson = jsonAddOrder()
+	if (addOrderJson) {
+		tools.push(addOrderJson)
+	}
 
-  //articles
-  const articlesJson = await getArticles()
-  if (articlesJson) {
-    tools.push(articlesJson)
-  }
+	//articles
+	const articlesJson = await getArticles()
+	if (articlesJson) {
+		tools.push(articlesJson)
+	}
 
-  //shippingAvailability
-  const shippingAvailabilityJson = await jsonGetShippingAvailability()
-  if (shippingAvailabilityJson) {
-    tools.push(shippingAvailabilityJson)
-  }
+	//shippingAvailability
+	const shippingAvailabilityJson = jsonGetShippingAvailability()
+	if (shippingAvailabilityJson) {
+		tools.push(shippingAvailabilityJson)
+	}
 
-  //getOrderByNumber
-  const getOrderByNumberJson = await jsonGetOrderByNumber()
-  if (getOrderByNumberJson) {
-    tools.push(getOrderByNumberJson)
-  }
+	//getOrderByNumber
+	const getOrderByNumberJson = jsonGetOrderByNumber()
+	if (getOrderByNumberJson) {
+		tools.push(getOrderByNumberJson)
+	}
 
-  //console.log('getToolsOpenAi: ', tools)
-  return tools
+	//console.log('getToolsOpenAi: ', tools)
+	return tools
 }

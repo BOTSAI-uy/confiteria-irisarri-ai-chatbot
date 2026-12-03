@@ -8,62 +8,62 @@ import { select } from './models/select.mjs'
 import { FUNCTION_STATUS } from '#enums/agent.mjs'
 
 export async function sendToOpenAI(userIdKey, user, aiModel, aiMaxTokens, aiTemperature) {
-  try {
-    //cargar credenciales
-    const agentConfig = await getCredentialsOpenAI()
-    if (!agentConfig) {
-      console.error('sendToOpenAI: No se han encontrado credenciales de OpenAI')
-      return null
-    }
-    const openai = new OpenAI({
-      apiKey: agentConfig.ai.token
-    })
+	try {
+		//cargar credenciales
+		const agentConfig = await getCredentialsOpenAI()
+		if (!agentConfig) {
+			console.error('sendToOpenAI: No se han encontrado credenciales de OpenAI')
+			return null
+		}
+		const openai = new OpenAI({
+			apiKey: agentConfig.ai.token
+		})
 
-    //cargar historial
-    const history = await getMessageHistory(userIdKey, user)
+		//cargar historial
+		const history = await getMessageHistory(userIdKey, user)
 
-    //cargar tools
-    const tools = await getToolsOpenAi(user.brain)
+		//cargar tools
+		const tools = await getToolsOpenAi(user.brain)
 
-    const model = await select(aiModel)
+		const model = select(aiModel)
 
-    const response = await model(openai, {
-      aiModel,
-      history,
-      aiMaxTokens,
-      aiTemperature,
-      tools
-    })
+		const response = await model(openai, {
+			aiModel,
+			history,
+			aiMaxTokens,
+			aiTemperature,
+			tools
+		})
 
-    const functionCall = response.output.find((msg) => msg.type === 'function_call')
-    //SS TOOLS
-    if (functionCall) {
-      //ejecutar function
-      const resFunction = await functionCalling(functionCall, user, userIdKey, response.output)
+		const functionCall = response.output.find((msg) => msg.type === 'function_call')
+		//SS TOOLS
+		if (functionCall) {
+			//ejecutar function
+			const resFunction = await functionCalling(functionCall, user, userIdKey, response.output)
 
-      // validar si la respuesta es nula
-      if (!resFunction) {
-        console.info('No se procesara la llamada a función')
-        return null
-      }
+			// validar si la respuesta es nula
+			if (!resFunction) {
+				console.info('No se procesara la llamada a función')
+				return null
+			}
 
-      // si la función está en progreso, no continuar
-      if (resFunction === FUNCTION_STATUS.IN_PROGRESS) {
-        return resFunction
-      }
+			// si la función está en progreso, no continuar
+			if (resFunction === FUNCTION_STATUS.IN_PROGRESS) {
+				return resFunction
+			}
 
-      //agregar respuesta a historial
-      await addMessageToHistoryOpenAi(userIdKey, [...response.output, resFunction], user)
-      //enviar respuesta
-      return await sendToOpenAI(userIdKey, user, aiModel, aiMaxTokens, aiTemperature)
-    }
-    //SS TEXTO
-    else {
-      //console.log('Respuesta en texto:', message.content)
-      return { type: 'text', text: response.output_text }
-    }
-  } catch (error) {
-    console.error('Error al enviar el mensaje a OpenAI:', error)
-    return null
-  }
+			//agregar respuesta a historial
+			await addMessageToHistoryOpenAi(userIdKey, [...response.output, resFunction], user)
+			//enviar respuesta
+			return await sendToOpenAI(userIdKey, user, aiModel, aiMaxTokens, aiTemperature)
+		}
+		//SS TEXTO
+		else {
+			//console.log('Respuesta en texto:', message.content)
+			return { type: 'text', text: response.output_text }
+		}
+	} catch (error) {
+		console.error('Error al enviar el mensaje a OpenAI:', error)
+		return null
+	}
 }

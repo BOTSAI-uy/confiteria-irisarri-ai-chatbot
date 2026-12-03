@@ -18,49 +18,49 @@ import { functionName as getOrderByNumberName } from './tools/orders/jsonGetOrde
 
 // TT COMPROBAR LLAMADA A FUNCTION
 export async function functionCalling(aiFunction, user, userIdKey, responseOutput) {
-  //Cargar argumentos
-  const functionName = aiFunction.name
-  const functionArgs = JSON.parse(aiFunction.arguments)
-  console.info(
-    `🔹 Se llamo a una function para ${user.name} desde IA: <${functionName}>`,
-    JSON.stringify(functionArgs, null, 2)
-  )
+	//Cargar argumentos
+	const functionName = aiFunction.name
+	const functionArgs = JSON.parse(aiFunction.arguments)
+	console.info(
+		`🔹 Se llamo a una function para ${user.name} desde IA: <${functionName}>`,
+		JSON.stringify(functionArgs, null, 2)
+	)
 
-  const handlers = {
-    [sendRequestName]: sendRequest,
-    [loadClientProfileName]: loadClientProfile,
-    [addOrderName]: addOrder,
-    [getArticlesName]: getArticles,
-    [getShippingAvailabilityName]: getShippingAvailability,
-    [getOrderByNumberName]: getOrderByNumber
-  }
+	const handlers = {
+		[sendRequestName]: sendRequest,
+		[loadClientProfileName]: loadClientProfile,
+		[addOrderName]: addOrder,
+		[getArticlesName]: getArticles,
+		[getShippingAvailabilityName]: getShippingAvailability,
+		[getOrderByNumberName]: getOrderByNumber
+	}
 
-  let result
-  if (handlers[functionName]) {
-    try {
-      const res = await handlers[functionName](functionArgs, user, userIdKey, {
-        callId: aiFunction.call_id,
-        responseOutput
-      })
+	let result
+	if (handlers[functionName]) {
+		try {
+			const res = await handlers[functionName](functionArgs, user, userIdKey, {
+				callId: aiFunction.call_id,
+				responseOutput
+			})
 
-      // validar si la respuesta es null
-      if (!res) return null
+			// validar si la respuesta es null
+			if (!res) return null
 
-      // validar si la función está en progreso
-      if (res === FUNCTION_STATUS.IN_PROGRESS) {
-        console.log('La función está en progreso, no se devuelve respuesta aún.')
-        return res
-      }
-      result = JSON.stringify(res, null, 2)
-    } catch (error) {
-      console.error('Error al llamar a la function', functionName, error)
-      result = JSON.stringify({ response: 'error: function failed' })
-    }
-  } else {
-    result = JSON.stringify({ response: 'error: function not found' })
-  }
+			// validar si la función está en progreso
+			if (res === FUNCTION_STATUS.IN_PROGRESS) {
+				console.log('La función está en progreso, no se devuelve respuesta aún.')
+				return res
+			}
+			result = JSON.stringify(res, null, 2)
+		} catch (error) {
+			console.error('Error al llamar a la function', functionName, error)
+			result = JSON.stringify({ response: 'error: function failed' })
+		}
+	} else {
+		result = JSON.stringify({ response: 'error: function not found' })
+	}
 
-  //SS REGRESAR LLAMADA
-  const response = { type: 'function_call_output', call_id: aiFunction.call_id, output: result }
-  return response
+	//SS REGRESAR LLAMADA
+	const response = { type: 'function_call_output', call_id: aiFunction.call_id, output: result }
+	return response
 }
