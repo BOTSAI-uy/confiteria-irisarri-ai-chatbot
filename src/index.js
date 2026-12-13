@@ -24,7 +24,7 @@ console.warn = (...args) => {
 	originalWarn('\x1b[33m', ...args, '\x1b[0m')
 }
 
-//TT MODO DE EJECUCION
+//TT MODO DE EJECUCIÓN
 if (isProductionEnv()) {
 	console.info(`*** PRODUCTION MODE V${VERSION} ***`)
 } else {

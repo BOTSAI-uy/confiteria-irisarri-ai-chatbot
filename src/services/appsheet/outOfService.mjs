@@ -3,9 +3,15 @@ import { appsheetClient } from './appsheetClient.mjs'
 const NAME_TABLE = 'OutOfService'
 
 export const OutOfServiceAppsheet = {
-	//ss cargar brain por id
-	async getById(id) {
-		const res = await SCHEMA.findById(id)
+	async getByDate(date) {
+		//Format date to "YYYY-MM-DD" string using local time
+		const year = date.getFullYear()
+		const month = String(date.getMonth() + 1).padStart(2, '0')
+		const day = String(date.getDate()).padStart(2, '0')
+		const formattedDate = `${year}-${month}-${day}`
+		const res = await SCHEMA.find({
+			Selector: `Filter(${NAME_TABLE}, [date] = "${formattedDate}")`
+		})
 		if (!res) {
 			return null
 		}

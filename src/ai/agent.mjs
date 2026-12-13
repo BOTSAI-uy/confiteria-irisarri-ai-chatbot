@@ -2,6 +2,7 @@
 import { getAgent } from '#db/agent/getAgent.mjs'
 import { sendToChannels } from '#channels/channels.mjs'
 //AGENT PROCESS
+import { checkOutOfService } from './agentProcess/checkOutOfService.mjs'
 import { resetUserSession } from './agentProcess/userSessionHistoryTiming.mjs'
 import { loadUser } from './agentProcess/validateUser.mjs'
 import { updatedLastMessage, checkTemporalState } from './agentProcess/userState.mjs'
@@ -36,6 +37,11 @@ export async function agentResponse(userId, message, origin, platform, originalM
 
 		// Crear userIdKey
 		const userIdKey = `${user[platform].id}-*-${platform}`
+
+		// validar si hay una fecha fuera de servicio
+		if (await checkOutOfService(userId, platform)) {
+			return null
+		}
 
 		// validar bloque
 		if (TemporalBlock.isContactBlocked(userIdKey)) {
