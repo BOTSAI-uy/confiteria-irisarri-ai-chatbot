@@ -10,9 +10,4 @@ export const PAYMENT_METHODS = Object.freeze({
 })
 
 // fechas bloqueadas para asignación de pedidos (AAAA-MM-DD)
-export const BLOCKED_ORDER_DATES = Object.freeze([
-	'2026-12-23',
-	'2026-12-24',
-	'2026-12-30',
-	'2026-12-31'
-])
+export const BLOCKED_ORDER_DATES = Object.freeze(['2026-12-23', '2026-12-24', '2026-12-30', '2026-12-31'])

@@ -38,5 +38,15 @@ export const SCHEMA = appsheetClient.createSchema(NAME_TABLE, {
 	},
 	message: {
 		type: 'string'
+	},
+	notify: {
+		type: 'boolean'
+	},
+	templateId: {
+		type: 'string'
+	},
+	assistants: {
+		type: 'array',
+		itemType: 'string'
 	}
 })

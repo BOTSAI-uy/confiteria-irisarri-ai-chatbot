@@ -38,14 +38,14 @@ export async function agentResponse(userId, message, origin, platform, originalM
 		// Crear userIdKey
 		const userIdKey = `${user[platform].id}-*-${platform}`
 
-		// validar si hay una fecha fuera de servicio
-		if (await checkOutOfService(userId, platform)) {
-			return null
-		}
-
 		// validar bloque
 		if (TemporalBlock.isContactBlocked(userIdKey)) {
 			console.info(`Usuario con userIdKey: ${userIdKey} temporalmente bloqueado`)
+			return null
+		}
+
+		// validar si hay una fecha fuera de servicio
+		if (await checkOutOfService(userId, platform, user, userIdKey, message)) {
 			return null
 		}
 
