@@ -1,8 +1,7 @@
-import { getCacheDuration } from '#config/config.mjs'
 import { CacheManager } from '#db/cache/cacheManager.mjs'
 import { getPromotionById } from '#db/promotions/getPromotionById.mjs'
 
-const CACHE_TTL = getCacheDuration()
+const CACHE_TTL = 10 * 60 * 1000 // 10 minutos
 
 export const CacheData = {
 	cache: new Map(),

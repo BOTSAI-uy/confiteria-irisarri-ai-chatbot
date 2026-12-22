@@ -15,7 +15,7 @@ import { sendResponse } from '#ai/agentProcess/sendResponse.mjs'
 import { providerSendMessageInteractive, providerSendMessage } from '#provider/provider.mjs'
 import { deletePhoneExtension } from '#utilities/facturapp/formatPhone.mjs'
 import { getCurrentShippingAvailability } from '#tools/orders/getCurrentShippingAvailability.mjs'
-import { DELIVERY_MODES, PAYMENT_METHODS } from '#enums/tools/orders.mjs'
+import { DELIVERY_MODES, PAYMENT_METHODS, BLOCKED_ORDER_DATES } from '#enums/tools/orders.mjs'
 import { notifyPendingOrder } from './utils/sendAlertPendingOrder.mjs'
 import { OrdersCache, OrdersInProgress } from './utils/ordersCache.mjs'
 
@@ -72,6 +72,14 @@ export async function addOrder(args, user, userIdKey, { callId, responseOutput }
 	const isDelivery = args.deliveryMode === DELIVERY_MODES.HOME_DELIVERY
 	let deliveryDate = ''
 
+	// validar si la fecha solicitada está bloqueada
+	if (args.deliveryDate?.date && BLOCKED_ORDER_DATES.includes(args.deliveryDate.date.trim())) {
+		return {
+			success: false,
+			message: `No se pueden asignar pedidos para la fecha ${args.deliveryDate.date} porque está bloqueada. Fechas no disponibles: ${BLOCKED_ORDER_DATES.join(', ')}. Por favor selecciona otra fecha disponible.`
+		}
+	}
+
 	// obtener disponibilidad de envío actual para los artículos
 	if (!args.deliveryDate?.date || !args.deliveryDate?.time) {
 		const articleCodes = args.articles.map((item) => item.article)
@@ -86,7 +94,15 @@ export async function addOrder(args, user, userIdKey, { callId, responseOutput }
 
 		console.info('Fecha y hora de entrega obtenida de disponibilidad actual:', deliveryDate)
 	} else {
-		deliveryDate = `${args.deliveryDate.date} ${args.deliveryDate.time}`
+		deliveryDate = `${args.deliveryDate.date.trim()} ${args.deliveryDate.time}`
+	}
+
+	const resolvedDateOnly = deliveryDate.split(' ')[0]
+	if (BLOCKED_ORDER_DATES.includes(resolvedDateOnly)) {
+		return {
+			success: false,
+			message: `No se pueden asignar pedidos para la fecha ${resolvedDateOnly} porque está bloqueada. Fechas no disponibles: ${BLOCKED_ORDER_DATES.join(', ')}. Por favor selecciona otra fecha disponible.`
+		}
 	}
 
 	// validar si no se ha agregado un pedido mas reciente

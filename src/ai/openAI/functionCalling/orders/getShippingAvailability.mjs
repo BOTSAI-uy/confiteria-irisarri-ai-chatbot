@@ -1,5 +1,5 @@
 import { getShippingAvailability as getShippingAvailabilityTool } from '#tools/orders/getShippingAvailability.mjs'
-import { DELIVERY_MODES } from '#enums/tools/orders.mjs'
+import { DELIVERY_MODES, BLOCKED_ORDER_DATES } from '#enums/tools/orders.mjs'
 
 export async function getShippingAvailability(args) {
 	// validar que existan artículos en el pedido
@@ -20,9 +20,20 @@ export async function getShippingAvailability(args) {
 			message: 'No se pudo obtener la disponibilidad de envío.'
 		}
 	}
-	console.info('🧩 Respuesta de función <getShippingAvailability>: \n', JSON.stringify(availability, null, 2))
+
+	const filteredAvailability = availability.filter((day) => !BLOCKED_ORDER_DATES.includes(day.date))
+	if (filteredAvailability.length === 0) {
+		return {
+			success: false,
+			message: 'No hay fechas disponibles para asignar pedidos en este momento.',
+			blockedDates: BLOCKED_ORDER_DATES
+		}
+	}
+
+	console.info('🧩 Respuesta de función <getShippingAvailability>: \n', JSON.stringify(filteredAvailability, null, 2))
 	return {
 		success: true,
-		availability
+		availability: filteredAvailability,
+		blockedDates: BLOCKED_ORDER_DATES
 	}
 }

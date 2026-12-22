@@ -1,6 +1,7 @@
 import catchError from '#utilities/catchError.mjs'
 import { getOrderConfig } from '#db/ordersConfig/getOrderConfig.mjs'
 import { ShippingAvailabilityDayFacturapp } from '#services/facturapp/shippingAvailabilityDay.mjs'
+import { BLOCKED_ORDER_DATES } from '#enums/tools/orders.mjs'
 
 const TOTAL_DAYS = 14 // total de días a mostrar
 
@@ -38,6 +39,12 @@ export async function getShippingAvailability(isDelivery = true, anticipationHou
 		const month = String(nextDay.getMonth() + 1).padStart(2, '0')
 		const day = String(nextDay.getDate()).padStart(2, '0')
 		const formattedDate = `${year}-${month}-${day}`
+
+		// omitir fechas bloqueadas para pedidos
+		if (BLOCKED_ORDER_DATES.includes(formattedDate)) {
+			console.debug(`Omitiendo fecha bloqueada para pedidos: ${formattedDate}`)
+			continue
+		}
 
 		// obtener disponibilidad desde Facturapp
 		const [error, facturappData] = await catchError(
