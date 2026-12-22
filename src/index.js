@@ -8,7 +8,7 @@ import { deployServices } from './deploy/deployServices.mjs'
 //SS RUTAS
 import routers from './server/routers/routers.mjs'
 
-const VERSION = '1.1.1'
+const VERSION = '1.1.2'
 
 //TT CONFIGURAR LOSG
 const originalError = console.error
